@@ -7,7 +7,19 @@ from the CrossRef API. The metadata is then saved as a JSON file.
 
 The input file should have one DOI per line, with the format:
 DOI: 10.1234/abcd
+optionally followed by a category override:
+DOI: 10.1234/abcd | abstract
+Categories: article, chapter, proceedings, preprint, abstract.
+Conference abstracts published in journal supplements are indexed by
+CrossRef as journal articles, so they MUST be marked "| abstract".
 """
+
+CROSSREF_TYPES = {
+    'journal-article': 'article',
+    'book-chapter': 'chapter',
+    'proceedings-article': 'proceedings',
+    'posted-content': 'preprint',
+}
 
 import sys
 import json
@@ -21,8 +33,9 @@ class RefEntry(object):
     """
     This class beautifies the content retrieved by the CrossRef API.
     """
-    def __init__(self, doi):
+    def __init__(self, doi, category=None):
         self.doi = doi
+        self.category = category
         self.content = ccr.get_publication_as_json(self.doi)
         
         # Safe extraction for title
@@ -38,11 +51,18 @@ class RefEntry(object):
         else:
             self.journal = self.content.get('publisher', '')
             
-        # Safe extraction for year
-        try:
-            self.year = self.content['created']['date-parts'][0][0]
-        except (KeyError, IndexError):
-            self.year = None
+        # Publication year: use the issue/publication date, NOT the
+        # 'created' date (the date the DOI was registered, which is often
+        # the year before the actual publication).
+        self.year = None
+        for key in ('published-print', 'issued', 'published-online', 'created'):
+            try:
+                self.year = self.content[key]['date-parts'][0][0]
+                break
+            except (KeyError, IndexError, TypeError):
+                continue
+        if self.category is None:
+            self.category = CROSSREF_TYPES.get(self.content.get('type'), 'article')
 
         self.abstract = self.clean_html(self.get_abstract())
         self.attributes = self.get_attributes()
@@ -77,7 +97,8 @@ class RefEntry(object):
             'authors': self.authors,
             'journal': self.journal,
             'year': self.year,
-            'abstract': self.abstract
+            'abstract': self.abstract,
+            'category': self.category
         }
 
 
@@ -103,19 +124,24 @@ if __name__ == '__main__':
     with open(doi_file_path, 'r', encoding='utf-8') as df:
         for line in df:
             line = line.strip()
-            if not line or ':' not in line:
+            if not line or line.startswith('#') or ':' not in line:
                 continue
 
-            doi = line.split(':', 1)[1].strip()
+            value = line.split(':', 1)[1]
+            category = None
+            if '|' in value:
+                value, category = value.split('|', 1)
+                category = category.strip().lower()
+            doi = value.strip()
 
-            # Skip if DOI is already processed
-            if any(entry.get('doi') == doi for entry in entries):
+            # Skip if DOI is already processed (DOIs are case-insensitive)
+            if any(entry.get('doi', '').lower() == doi.lower() for entry in entries):
                 print("DOI already in the JSON file:", doi)
                 continue
 
             print("Processing DOI:", doi)
             try:
-                entry = RefEntry(doi)
+                entry = RefEntry(doi, category)
                 entries.append(entry.attributes)
             except Exception as e:
                 print(f"Error processing DOI {doi}: {e}")
