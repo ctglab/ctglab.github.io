@@ -36,18 +36,31 @@ doi: 10.1038/S41420-023-01696-4
 doi: 10.1038/S41598-020-62757-7
 doi: 10.3390/IJMS24021164
 doi: 10.47626/1516-4446-2022-2650
-doi: 10.1093/CVR/CVU095.1
-doi: 10.1038/S41431-024-01706-8
+doi: 10.1093/CVR/CVU095.1 | abstract
 doi: 10.1007/978-1-0716-1205-7_35
-doi: 10.1016/J.VPH.2017.12.031
-doi: 10.1093/ANNONC/MDX508.002
-doi: 10.1093/ANNONC/MDW370.123
-doi: 10.1093/ANNONC/MDW335.13
-doi: 10.1016/S0959-8049(16)61705-7
-doi: 10.1093/ANNONC/MDV340.06
+doi: 10.1016/J.VPH.2017.12.031 | abstract
+doi: 10.1093/ANNONC/MDX508.002 | abstract
+doi: 10.1093/ANNONC/MDW370.123 | abstract
+doi: 10.1093/ANNONC/MDW335.13 | abstract
+doi: 10.1016/S0959-8049(16)61705-7 | abstract
+doi: 10.1093/ANNONC/MDV340.06 | abstract
 doi: 10.1145/2808719.2808754
 doi: 10.1101/2024.10.03.616449
 DOI: 10.1038/s41431-024-01706-8
 DOI: 10.1038/s41598-025-09751-z
 DOI: 10.21203/rs.3.rs-7965791/v1
 DOI: 10.1097/HC9.0000000000000870
+DOI: 10.1093/neuonc/noae144.186 | abstract
+DOI: 10.1002/cphg.65
+DOI: 10.18632/oncoscience.443
+DOI: 10.48550/arXiv.2610.23692 | preprint
+DOI: 10.48550/arXiv.2611.24798 | preprint
+DOI: 10.1007/978-1-0716-5619-8_33 | chapter
+DOI: 10.1093/neuonc/noag245.319 | abstract
+DOI: 10.1007/978-981-15-5852-8_15 | proceedings
+# NUMTA 2023 (Repetto et al.) has no DOI: entered manually in DOI_list.json
+DOI: 10.1093/neuonc/noag245.520 | abstract
+# Entered manually in DOI_list.json (no individual DOI, or DOI of a whole abstract supplement):
+# Peluso et al. 2026 (Ann Oncol 37:S2271); ESHG abstracts 2019-2025 (Huseynli, Brunelli x2,
+# Croce, Corrado x3); Dimartino 2023 (MIXER). Do not add supplement DOIs here: the script
+# would import the whole supplement as a single publication.

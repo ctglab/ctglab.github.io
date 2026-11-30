@@ -1950,3 +1950,7 @@ ul.social-icons li {
     line-height: 30px;
   }
 }
+/* Publication sections */
+.publication-sections-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 2rem; }
+.publication-sections-nav a { font-weight: 500; text-decoration: none; }
+.publication-section-title { margin: 2.5rem 0 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1); font-size: 1.5rem; }
