@@ -6,28 +6,38 @@
   {{ $articles = $articles | append (merge . (dict "year" $yearInt)) }}
 {{ end }}
 
-{{/* Sections shown in this order; each entry needs a "category" field */}}
+{{/* Categories. List order = order of the counters at the top;
+     "rank" = order within a year (higher first): preprints, articles, proceedings, abstracts, chapters */}}
 {{ $sections := slice
-  (dict "key" "article"     "title" "Journal articles"           "label" "JOURNAL ARTICLE")
-  (dict "key" "chapter"     "title" "Book chapters"              "label" "BOOK CHAPTER")
-  (dict "key" "proceedings" "title" "Conference proceedings"     "label" "PROCEEDINGS PAPER")
-  (dict "key" "preprint"    "title" "Preprints"                  "label" "PREPRINT")
-  (dict "key" "abstract"    "title" "Conference abstracts"       "label" "CONFERENCE ABSTRACT")
+  (dict "key" "article"     "title" "Journal articles"       "label" "JOURNAL ARTICLE"     "rank" 3)
+  (dict "key" "preprint"    "title" "Preprints"              "label" "PREPRINT"            "rank" 4)
+  (dict "key" "abstract"    "title" "Conference abstracts"   "label" "CONFERENCE ABSTRACT" "rank" 1)
+  (dict "key" "proceedings" "title" "Conference proceedings" "label" "PROCEEDINGS PAPER"   "rank" 2)
+  (dict "key" "chapter"     "title" "Book chapters"          "label" "BOOK CHAPTER"        "rank" 0)
 }}
+{{ $labels := dict }}
+{{ $ranks := dict }}
+{{ range $sections }}
+  {{ $labels = merge $labels (dict .key .label) }}
+  {{ $ranks = merge $ranks (dict .key .rank) }}
+{{ end }}
+
+{{/* Single list, newest year first; within a year: preprints, articles, proceedings, abstracts, chapters */}}
+{{ $keyed := slice }}
+{{ range $articles }}
+  {{ $r := index $ranks .category | default 0 }}
+  {{ $keyed = $keyed | append (merge . (dict "sortkey" (add (mul .year 10) $r))) }}
+{{ end }}
+{{ $sortedArticles := sort $keyed "sortkey" "desc" }}
 
 <div class="container section-spacing-top">
-    <nav class="publication-sections-nav">
+    <div class="publication-counts">
     {{ range $sections }}
         {{ $n := len (where $articles "category" .key) }}
-        {{ if gt $n 0 }}<a href="#pub-{{ .key }}">{{ .title }} ({{ $n }})</a>{{ end }}
+        {{ if gt $n 0 }}<span class="publication-count"><strong>{{ $n }}</strong> {{ .title }}</span>{{ end }}
     {{ end }}
-    </nav>
-    {{ range $sec := $sections }}
-    {{ $sortedArticles := sort (where $articles "category" $sec.key) "year" "desc" }}
-    {{ if gt (len $sortedArticles) 0 }}
-    <h2 id="pub-{{ $sec.key }}" class="publication-section-title">{{ $sec.title }}</h2>
-    {{ range $i, $article := $sortedArticles }}
-    {{ $index := printf "%s-%d" $sec.key $i }}
+    </div>
+    {{ range $index, $article := $sortedArticles }}
         <article class="publication-item">
             <div class="selected-badge" style="display: none;">
                 <svg class="checkmark" fill="currentColor" viewBox="0 0 20 20">
@@ -36,7 +46,7 @@
                 SELECTED
             </div>
 
-            <div class="publication-type">{{ $sec.label }}</div>
+            <div class="publication-type">{{ index $labels $article.category }}</div>
 
             <h3 class="publication-title">{{ $article.title }}</h3>
 
@@ -113,8 +123,6 @@
                 </div>
             {{ end }}
         </article>
-    {{ end }}
-    {{ end }}
     {{ end }}
 </div>
 
